@@ -9,11 +9,13 @@ import {
   INITIAL_GIS_POLYGONS,
   INITIAL_GIS_MARKERS,
   INITIAL_AUDIT_LOGS,
+  INITIAL_USERS,
 } from '../data/adminData';
 import AdminOverview from './AdminOverview';
 import AdminGisMap from './AdminGisMap';
 import AdminAuditLog from './AdminAuditLog';
 import AdminProfile from './AdminProfile';
+import AdminUsers from './AdminUsers';
 import './AdminDashboard.css';
 
 function AdminDashboard() {
@@ -29,6 +31,7 @@ function AdminDashboard() {
   const [polygons, setPolygons] = useState(INITIAL_GIS_POLYGONS);
   const [markers, setMarkers] = useState(INITIAL_GIS_MARKERS);
   const [logs, setLogs] = useState(INITIAL_AUDIT_LOGS);
+  const [users, setUsers] = useState(INITIAL_USERS);
 
   const [toast, setToast] = useState(null);
   const [pendingBroadcast, setPendingBroadcast] = useState(null);
@@ -56,8 +59,14 @@ function AdminDashboard() {
   const confirmBroadcast = () => {
     if (!pendingBroadcast) return;
     const newId = `ALT-${Math.floor(905 + Math.random() * 90)}`;
-    setAlerts((prev) => [{ id: newId, ...pendingBroadcast, issued: clock.slice(0, 12), active: true }, ...prev]);
-    addLog('EMERGENCY ALERT BROADCAST', `Dispatched ${newId} [${pendingBroadcast.severity}] to ${pendingBroadcast.district}.`);
+    setAlerts((prev) => [
+      { id: newId, ...pendingBroadcast, issued: clock.slice(0, 12), active: true },
+      ...prev,
+    ]);
+    addLog(
+      'EMERGENCY ALERT BROADCAST',
+      `Dispatched ${newId} [${pendingBroadcast.severity}] to ${pendingBroadcast.district}.`
+    );
     setPendingBroadcast(null);
     showToast(`Alert ${newId} transmitted live!`, 'critical');
   };
@@ -65,7 +74,10 @@ function AdminDashboard() {
   const saveGaugeCalibration = (e) => {
     e.preventDefault();
     setGauges((prev) => prev.map((g) => (g.id === editingGauge.id ? editingGauge : g)));
-    addLog('THRESHOLD CALIBRATED', `Updated ${editingGauge.id}: Level=${editingGauge.level}m, Danger=${editingGauge.danger}m.`);
+    addLog(
+      'THRESHOLD CALIBRATED',
+      `Updated ${editingGauge.id}: Level=${editingGauge.level}m, Danger=${editingGauge.danger}m.`
+    );
     setEditingGauge(null);
     showToast(`Calibration saved for ${editingGauge.id}`, 'success');
   };
@@ -86,18 +98,37 @@ function AdminDashboard() {
           </div>
 
           <nav className="cmd-nav">
-            <button className={`cmd-nav-item ${activeView === 'overview' ? 'active' : ''}`} onClick={() => setActiveView('overview')}>
+            <button
+              className={`cmd-nav-item ${activeView === 'overview' ? 'active' : ''}`}
+              onClick={() => setActiveView('overview')}
+            >
               <span>📊 Command Overview</span>
             </button>
-            <button className={`cmd-nav-item ${activeView === 'gis' ? 'active' : ''}`} onClick={() => setActiveView('gis')}>
+            <button
+              className={`cmd-nav-item ${activeView === 'gis' ? 'active' : ''}`}
+              onClick={() => setActiveView('gis')}
+            >
               <span>🗺️ Map & GIS Control</span>
               <span className="cmd-mini-tag">LIVE</span>
             </button>
-            <button className={`cmd-nav-item ${activeView === 'audit' ? 'active' : ''}`} onClick={() => setActiveView('audit')}>
+            <button
+              className={`cmd-nav-item ${activeView === 'users' ? 'active' : ''}`}
+              onClick={() => setActiveView('users')}
+            >
+              <span>👥 User & Admin Control</span>
+              <span className="cmd-mini-tag">{users.length}</span>
+            </button>
+            <button
+              className={`cmd-nav-item ${activeView === 'audit' ? 'active' : ''}`}
+              onClick={() => setActiveView('audit')}
+            >
               <span>📜 Audit Log & Health</span>
               <span className="cmd-mini-tag">{logs.length}</span>
             </button>
-            <button className={`cmd-nav-item ${activeView === 'profile' ? 'active' : ''}`} onClick={() => setActiveView('profile')}>
+            <button
+              className={`cmd-nav-item ${activeView === 'profile' ? 'active' : ''}`}
+              onClick={() => setActiveView('profile')}
+            >
               <span>👤 Admin Profile</span>
             </button>
           </nav>
@@ -105,8 +136,14 @@ function AdminDashboard() {
 
         <div className="cmd-sidebar-foot">
           <div className="cmd-sys-box cmd-mono cmd-xs">
-            <div className="cmd-row-between"><span>SAT-LINK / GSM</span><span className="text-green">99.8%</span></div>
-            <div className="cmd-row-between"><span>DMC API Gateway</span><span className="text-sky">18ms</span></div>
+            <div className="cmd-row-between">
+              <span>SAT-LINK / GSM</span>
+              <span className="text-green">99.8%</span>
+            </div>
+            <div className="cmd-row-between">
+              <span>DMC API Gateway</span>
+              <span className="text-sky">18ms</span>
+            </div>
           </div>
           <Link to="/public-dashboard" className="cmd-btn cmd-btn-full cmd-btn-outline">
             Open Public Portal ↗
@@ -119,7 +156,11 @@ function AdminDashboard() {
         <header className="cmd-topbar">
           <div className="cmd-toolbar">
             <span className="cmd-clock cmd-mono">🕒 {clock}</span>
-            <select className="cmd-input cmd-input-sm" value={districtFilter} onChange={(e) => setDistrictFilter(e.target.value)}>
+            <select
+              className="cmd-input cmd-input-sm"
+              value={districtFilter}
+              onChange={(e) => setDistrictFilter(e.target.value)}
+            >
               <option value="ALL">All Districts (National)</option>
               <option value="Matale">Matale District</option>
               <option value="Kandy">Kandy District</option>
@@ -132,7 +173,11 @@ function AdminDashboard() {
             <button className="cmd-btn cmd-btn-outline" onClick={toggleTheme}>
               {theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}
             </button>
-            <button className="cmd-avatar-btn" onClick={() => setActiveView('profile')} title="Open Admin Profile">
+            <button
+              className="cmd-avatar-btn"
+              onClick={() => setActiveView('profile')}
+              title="Open Admin Profile"
+            >
               <div className="cmd-avatar-sm">RW</div>
               <div className="cmd-avatar-meta">
                 <strong>Cmdr. R. Wickramasinghe</strong>
@@ -153,21 +198,44 @@ function AdminDashboard() {
               onOpenBroadcastConfirm={(payload) => setPendingBroadcast(payload)}
               onEscalateAlert={(id) => {
                 setAlerts((prev) =>
-                  prev.map((a) => (a.id === id ? { ...a, severity: 'Critical Evacuation', channels: [...new Set([...a.channels, 'Sirens'])] } : a))
+                  prev.map((a) =>
+                    a.id === id
+                      ? {
+                          ...a,
+                          severity: 'Critical Evacuation',
+                          channels: [...new Set([...a.channels, 'Sirens'])],
+                        }
+                      : a
+                  )
                 );
                 addLog('ALERT ESCALATED', `Escalated ${id} to Level 4 Critical Evacuation.`);
                 showToast(`Alert ${id} escalated to CRITICAL`, 'critical');
               }}
               onToggleAlertActive={(id) => {
-                setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, active: !a.active } : a)));
+                setAlerts((prev) =>
+                  prev.map((a) => (a.id === id ? { ...a, active: !a.active } : a))
+                );
                 addLog('ALERT STATUS', `Toggled active status for ${id}.`);
               }}
               onAdjustGauge={(id, delta) => {
-                setGauges((prev) => prev.map((g) => (g.id === id ? { ...g, level: Math.max(0, +(g.level + delta).toFixed(2)) } : g)));
-                addLog('TELEMETRY OVERRIDE', `Adjusted ${id} by ${delta > 0 ? '+' : ''}${delta}m.`);
+                setGauges((prev) =>
+                  prev.map((g) =>
+                    g.id === id
+                      ? { ...g, level: Math.max(0, +(g.level + delta).toFixed(2)) }
+                      : g
+                  )
+                );
+                addLog(
+                  'TELEMETRY OVERRIDE',
+                  `Adjusted ${id} by ${delta > 0 ? '+' : ''}${delta}m.`
+                );
               }}
               onToggleGaugeMaint={(id) => {
-                setGauges((prev) => prev.map((g) => (g.id === id ? { ...g, maintenance: !g.maintenance } : g)));
+                setGauges((prev) =>
+                  prev.map((g) =>
+                    g.id === id ? { ...g, maintenance: !g.maintenance } : g
+                  )
+                );
                 addLog('SENSOR MODE', `Toggled maintenance mode for ${id}.`);
               }}
               onOpenThresholdModal={(g) => setEditingGauge({ ...g })}
@@ -175,7 +243,9 @@ function AdminDashboard() {
                 if (status === 'Dismissed') {
                   setReports((prev) => prev.filter((r) => r.id !== id));
                 } else {
-                  setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+                  setReports((prev) =>
+                    prev.map((r) => (r.id === id ? { ...r, status } : r))
+                  );
                 }
                 addLog(`REPORT ${status.toUpperCase()}`, `Field report ${id} marked as ${status}.`);
                 showToast(`Report ${id}: ${status}`, 'success');
@@ -183,17 +253,25 @@ function AdminDashboard() {
               onAdjustShelterOcc={(id, delta) => {
                 setShelters((prev) =>
                   prev.map((s) =>
-                    s.id === id ? { ...s, occupied: Math.min(Math.max(0, s.occupied + delta), s.capacity) } : s
+                    s.id === id
+                      ? { ...s, occupied: Math.min(Math.max(0, s.occupied + delta), s.capacity) }
+                      : s
                   )
                 );
               }}
               onUpdateShelterStatus={(id, status) => {
-                setShelters((prev) => prev.map((s) => (s.id === id ? { ...s, status } : s)));
+                setShelters((prev) =>
+                  prev.map((s) => (s.id === id ? { ...s, status } : s))
+                );
                 addLog('SHELTER STATUS', `Shelter ${id} set to ${status}.`);
               }}
               onToggleShelterSupply={(id, sup) => {
                 setShelters((prev) =>
-                  prev.map((s) => (s.id === id ? { ...s, supplies: { ...s.supplies, [sup]: !s.supplies[sup] } } : s))
+                  prev.map((s) =>
+                    s.id === id
+                      ? { ...s, supplies: { ...s.supplies, [sup]: !s.supplies[sup] } }
+                      : s
+                  )
                 );
               }}
             />
@@ -206,17 +284,75 @@ function AdminDashboard() {
               onCyclePolygon={(id) => {
                 const order = ['Watch', 'Warning', 'Critical'];
                 setPolygons((prev) =>
-                  prev.map((p) => (p.id === id ? { ...p, level: order[(order.indexOf(p.level) + 1) % 3] } : p))
+                  prev.map((p) =>
+                    p.id === id
+                      ? { ...p, level: order[(order.indexOf(p.level) + 1) % 3] }
+                      : p
+                  )
                 );
                 addLog('GIS POLYGON UPDATE', `Cycled severity for ${id}.`);
               }}
               onAddMarker={(type, x, y) => {
                 const id = `MK-${Math.floor(10 + Math.random() * 89)}`;
-                setMarkers((prev) => [...prev, { id, type, label: `${type === 'road' ? 'Road Closure' : 'SAR Boat'} (${x},${y})`, x, y }]);
+                setMarkers((prev) => [
+                  ...prev,
+                  {
+                    id,
+                    type,
+                    label: `${type === 'road' ? 'Road Closure' : 'SAR Boat'} (${x},${y})`,
+                    x,
+                    y,
+                  },
+                ]);
                 addLog('GIS PIN', `Placed ${type} marker at (${x}, ${y}).`);
                 showToast('Tactical marker placed on live GIS map', 'success');
               }}
               onResetMarkers={() => setMarkers(INITIAL_GIS_MARKERS)}
+            />
+          )}
+
+          {activeView === 'users' && (
+            <AdminUsers
+              users={users}
+              onAddUser={(newUser) => {
+                const id = `USR-${String(users.length + 1).padStart(3, '0')}`;
+                setUsers((prev) => [
+                  { id, ...newUser, status: 'Active', lastLogin: 'Just added' },
+                  ...prev,
+                ]);
+                addLog(
+                  'USER CREATED',
+                  `Provisioned ${id} (${newUser.name}) with role ${newUser.role}.`
+                );
+                showToast(`Account created for ${newUser.name}`, 'success');
+              }}
+              onChangeRole={(id, newRole) => {
+                setUsers((prev) =>
+                  prev.map((u) => (u.id === id ? { ...u, role: newRole } : u))
+                );
+                addLog('ROLE CHANGED', `Updated user ${id} role to ${newRole}.`);
+                showToast(`Updated ${id} role to ${newRole}`, 'info');
+              }}
+              onToggleStatus={(id) => {
+                setUsers((prev) =>
+                  prev.map((u) =>
+                    u.id === id
+                      ? { ...u, status: u.status === 'Suspended' ? 'Active' : 'Suspended' }
+                      : u
+                  )
+                );
+                addLog('USER STATUS CHANGED', `Toggled access status for ${id}.`);
+                showToast(`Updated status for ${id}`, 'info');
+              }}
+              onDeleteUser={(id) => {
+                setUsers((prev) => prev.filter((u) => u.id !== id));
+                addLog('USER DELETED', `Removed account ${id} from system.`);
+                showToast(`Account ${id} deleted`, 'critical');
+              }}
+              onResetPassword={(user) => {
+                addLog('PASSWORD RESET', `Triggered password reset email for ${user.email}.`);
+                showToast(`Reset link sent to ${user.email}`, 'success');
+              }}
             />
           )}
 
@@ -235,13 +371,26 @@ function AdminDashboard() {
             </div>
             <div className="cmd-form-body">
               <div className="cmd-sub-card cmd-xs">
-                <div><strong>Zone:</strong> {pendingBroadcast.district}</div>
-                <div><strong>Severity:</strong> {pendingBroadcast.severity}</div>
-                <div><strong>Channels:</strong> {pendingBroadcast.channels.join(', ')}</div>
+                <div>
+                  <strong>Zone:</strong> {pendingBroadcast.district}
+                </div>
+                <div>
+                  <strong>Severity:</strong> {pendingBroadcast.severity}
+                </div>
+                <div>
+                  <strong>Channels:</strong> {pendingBroadcast.channels.join(', ')}
+                </div>
               </div>
               <div className="cmd-row-end">
-                <button className="cmd-btn cmd-btn-outline" onClick={() => setPendingBroadcast(null)}>Cancel</button>
-                <button className="cmd-btn cmd-btn-red" onClick={confirmBroadcast}>Confirm & Transmit</button>
+                <button
+                  className="cmd-btn cmd-btn-outline"
+                  onClick={() => setPendingBroadcast(null)}
+                >
+                  Cancel
+                </button>
+                <button className="cmd-btn cmd-btn-red" onClick={confirmBroadcast}>
+                  Confirm & Transmit
+                </button>
               </div>
             </div>
           </div>
@@ -260,16 +409,40 @@ function AdminDashboard() {
               <div className="cmd-grid-2">
                 <div>
                   <label className="cmd-label">Water Level (m)</label>
-                  <input type="number" step="0.01" className="cmd-input" value={editingGauge.level} onChange={(e) => setEditingGauge({ ...editingGauge, level: parseFloat(e.target.value) })} />
+                  <input
+                    type="number"
+                    step="0.01"
+                    className="cmd-input"
+                    value={editingGauge.level}
+                    onChange={(e) =>
+                      setEditingGauge({ ...editingGauge, level: parseFloat(e.target.value) })
+                    }
+                  />
                 </div>
                 <div>
                   <label className="cmd-label">Danger Mark (m)</label>
-                  <input type="number" step="0.1" className="cmd-input" value={editingGauge.danger} onChange={(e) => setEditingGauge({ ...editingGauge, danger: parseFloat(e.target.value) })} />
+                  <input
+                    type="number"
+                    step="0.1"
+                    className="cmd-input"
+                    value={editingGauge.danger}
+                    onChange={(e) =>
+                      setEditingGauge({ ...editingGauge, danger: parseFloat(e.target.value) })
+                    }
+                  />
                 </div>
               </div>
               <div className="cmd-row-end">
-                <button type="button" className="cmd-btn cmd-btn-outline" onClick={() => setEditingGauge(null)}>Cancel</button>
-                <button type="submit" className="cmd-btn cmd-btn-sky">Apply Calibration</button>
+                <button
+                  type="button"
+                  className="cmd-btn cmd-btn-outline"
+                  onClick={() => setEditingGauge(null)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="cmd-btn cmd-btn-sky">
+                  Apply Calibration
+                </button>
               </div>
             </form>
           </div>
