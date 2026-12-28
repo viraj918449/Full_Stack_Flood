@@ -4,12 +4,12 @@ const ROLES = ['Admin', 'Duty Officer', 'Field Warden', 'Citizen'];
 const DISTRICTS = ['Matale', 'Kandy', 'Colombo', 'Ratnapura', 'All Districts'];
 
 function AdminUsers({
-  users,
-  onAddUser,
-  onChangeRole,
-  onToggleStatus,
-  onDeleteUser,
-  onResetPassword,
+  users = [],
+  onAddUser = () => {},
+  onChangeRole = () => {},
+  onToggleStatus = () => {},
+  onDeleteUser = () => {},
+  onResetPassword = () => {},
 }) {
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
@@ -32,10 +32,10 @@ function AdminUsers({
   const filteredUsers = users.filter((u) => {
     const q = search.toLowerCase();
     const matchSearch =
-      u.name.toLowerCase().includes(q) ||
-      u.email.toLowerCase().includes(q) ||
-      u.id.toLowerCase().includes(q) ||
-      u.district.toLowerCase().includes(q);
+      (u.name || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q) ||
+      (u.id || '').toLowerCase().includes(q) ||
+      (u.district || '').toLowerCase().includes(q);
     const matchRole = roleFilter === 'ALL' || u.role === roleFilter;
     const matchStatus = statusFilter === 'ALL' || u.status === statusFilter;
     return matchSearch && matchRole && matchStatus;
@@ -153,7 +153,11 @@ function AdminUsers({
               <option value="Pending">Pending</option>
               <option value="Suspended">Suspended</option>
             </select>
-            <button className="cmd-btn cmd-btn-sky" onClick={() => setShowAddModal(true)}>
+            <button
+              type="button"
+              className="cmd-btn cmd-btn-sky"
+              onClick={() => setShowAddModal(true)}
+            >
               + Add User / Admin
             </button>
           </div>
@@ -212,6 +216,7 @@ function AdminUsers({
                       <td className="cmd-mono cmd-muted cmd-xs">{u.lastLogin}</td>
                       <td className="text-right cmd-nowrap">
                         <button
+                          type="button"
                           className="cmd-btn-xs btn-xs-sky"
                           onClick={() => onResetPassword(u)}
                         >
@@ -220,12 +225,14 @@ function AdminUsers({
                         {!isPrimaryAdmin && (
                           <>
                             <button
+                              type="button"
                               className={`cmd-btn-xs ${u.status === 'Suspended' ? 'btn-xs-green' : 'btn-xs-red'}`}
                               onClick={() => onToggleStatus(u.id)}
                             >
                               {u.status === 'Suspended' ? 'Reactivate' : 'Suspend'}
                             </button>
                             <button
+                              type="button"
                               className="cmd-btn-xs"
                               onClick={() => onDeleteUser(u.id)}
                             >
@@ -249,7 +256,7 @@ function AdminUsers({
           <div className="cmd-modal">
             <div className="cmd-modal-head">
               <h3>Add New User or Admin</h3>
-              <button onClick={() => setShowAddModal(false)}>✕</button>
+              <button type="button" onClick={() => setShowAddModal(false)}>✕</button>
             </div>
             <form className="cmd-form-body" onSubmit={handleSubmit}>
               <div>
