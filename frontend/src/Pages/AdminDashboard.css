@@ -26,6 +26,32 @@
 .cmd-brand { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .cmd-logo { width: 34px; height: 34px; border-radius: 8px; background: rgba(56,189,248,0.15); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; }
 .cmd-brand-title { font-weight: 800; font-size: 0.85rem; }
+
+/* GANGAALERT BRAND HEADER (Dark = White, Light = Black) */
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+[data-theme='light'] .brand-name {
+  color: #000000;
+}
+
+[data-theme='dark'] .brand-name,
+.dark .brand-name,
+body.dark .brand-name {
+  color: #ffffff;
+}
+
 .cmd-eoc-tag { font-size: 0.6rem; background: rgba(239,68,68,0.2); color: #ef4444; padding: 1px 5px; border-radius: 4px; }
 .cmd-nav { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
 .cmd-nav-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left; }

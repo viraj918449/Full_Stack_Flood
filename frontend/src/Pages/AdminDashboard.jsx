@@ -83,17 +83,17 @@ function AdminDashboard() {
   };
 
   return (
-    <div className="cmd-shell">
+    <div className="cmd-shell" data-theme={theme}>
       {/* LEFT SIDEBAR */}
       <aside className="cmd-sidebar">
-          <div className="hg-container hg-header-inner">
-            <div className="brand-header">
+        <div className="hg-container hg-header-inner">
+          <div className="brand-header">
             <svg width="28" height="20" viewBox="0 0 28 20" fill="none">
               <path
-              d="M2 5C5 5 5 2 8 2C11 2 11 5 14 5C17 5 17 2 20 2C23 2 23 5 26 5M2 10C5 10 5 7 8 7C11 7 11 10 14 10C17 10 17 7 20 7C23 7 23 10 26 10M2 15C5 15 5 12 8 12C11 12 11 15 14 15C17 15 17 12 20 12C23 12 23 15 26 15"
-              stroke="#2b6cb0"
-              strokeWidth="2.2"
-              strokeLinecap="round"
+                d="M2 5C5 5 5 2 8 2C11 2 11 5 14 5C17 5 17 2 20 2C23 2 23 5 26 5M2 10C5 10 5 7 8 7C11 7 11 10 14 10C17 10 17 7 20 7C23 7 23 10 26 10M2 15C5 15 5 12 8 12C11 12 11 15 14 15C17 15 17 12 20 12C23 12 23 15 26 15"
+                stroke="#2b6cb0"
+                strokeWidth="2.2"
+                strokeLinecap="round"
               />
             </svg>
             <span className="brand-name">GangaAlert</span>
