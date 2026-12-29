@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTheme } from '../context/ThemeContext';
 import './PublicDashboard.css';
 
 const REGIONS_DATA = {
@@ -162,7 +163,7 @@ const REGIONS_DATA = {
   colombo: {
     title: 'Colombo District — Lower Kelani Basin',
     bannerSeverity: 'FLOOD WARNING (LEVEL 3)',
-    bannerText: 'Kelani River at Nagalagam Street & Hanwella rising steadily due to upstream catchment rainfall. ',
+    bannerText: 'Kelani River at Nagalagam Street & Hanwella rising steadily due to upstream catchment rainfall.',
     defaultGaugeId: 'CB-01',
     gauges: [
       {
@@ -330,6 +331,7 @@ const getSeverityMeta = (status) => {
 };
 
 function PublicDashboard() {
+  const { theme, toggleTheme } = useTheme();
   const [regionKey, setRegionKey] = useState('matale');
   const [selectedGaugeId, setSelectedGaugeId] = useState('MT-01');
   const [bannerExpanded, setBannerExpanded] = useState(true);
@@ -349,10 +351,19 @@ function PublicDashboard() {
   const [selectedShelter, setSelectedShelter] = useState(null);
 
   // Forms
-  const [subForm, setSubForm] = useState({ district: 'Matale District (Mahaweli Upper)', threshold: 'Warning (Level 3+)', phone: '', email: '' });
-  const [reportForm, setReportForm] = useState({ type: 'Road Submerged / Impassable', location: '', notes: '' });
+  const [subForm, setSubForm] = useState({
+    district: 'Matale District (Mahaweli Upper)',
+    threshold: 'Warning (Level 3+)',
+    phone: '',
+    email: '',
+  });
+  const [reportForm, setReportForm] = useState({
+    type: 'Road Submerged / Impassable',
+    location: '',
+    notes: '',
+  });
 
-  const region = REGIONS_DATA[regionKey];
+  const region = REGIONS_DATA[regionKey] || REGIONS_DATA.matale;
   const gauge = region.gauges.find((g) => g.id === selectedGaugeId) || region.gauges[0];
   const meta = getSeverityMeta(gauge.status);
 
@@ -374,6 +385,10 @@ function PublicDashboard() {
   };
 
   const handleRegionChange = (key) => {
+    if (!REGIONS_DATA[key]) {
+      showToast('Detailed live telemetry for this district is coming soon.');
+      return;
+    }
     setRegionKey(key);
     setSelectedGaugeId(REGIONS_DATA[key].defaultGaugeId);
     setFeatureOverride(null);
@@ -393,7 +408,7 @@ function PublicDashboard() {
   const handleSubscribe = (e) => {
     e.preventDefault();
     setShowSubModal(false);
-    showToast(`SMS Alerts active for ${subForm.phone} (${subForm.district})`, 'success');
+    showToast(`Alerts active for ${subForm.email || subForm.phone} (${subForm.district})`, 'success');
     setSubForm({ ...subForm, phone: '', email: '' });
   };
 
@@ -424,7 +439,9 @@ function PublicDashboard() {
   const getX = (i) => padL + (i / 23) * chartW;
   const getY = (v) => padT + chartH - (v / maxVal) * chartH;
   const histPoints = gauge.history.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(' ');
-  const forePoints = [gauge.history[11], ...gauge.forecast].map((v, idx) => `${getX(11 + idx).toFixed(1)},${getY(v).toFixed(1)}`).join(' ');
+  const forePoints = [gauge.history[11], ...gauge.forecast]
+    .map((v, idx) => `${getX(11 + idx).toFixed(1)},${getY(v).toFixed(1)}`)
+    .join(' ');
 
   const dangerDelta = gauge.level - gauge.danger;
   const fillPct = Math.min(Math.max((gauge.level / (gauge.danger * 1.25)) * 100, 10), 100);
@@ -445,10 +462,18 @@ function PublicDashboard() {
             </div>
             <div className="hg-banner-actions">
               <span className="hg-timestamp">{liveTime}</span>
-              <button className="hg-btn-white-red" onClick={() => { setActiveTab('shelters'); document.getElementById('safety-section')?.scrollIntoView({ behavior: 'smooth' }); }}>
+              <button
+                className="hg-btn-white-red"
+                onClick={() => {
+                  setActiveTab('shelters');
+                  document.getElementById('safety-section')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
                 View Evacuation Routes
               </button>
-              <button className="hg-icon-btn" onClick={() => setBannerExpanded(false)} title="Minimize">▲</button>
+              <button className="hg-icon-btn" onClick={() => setBannerExpanded(false)} title="Minimize">
+                ▲
+              </button>
             </div>
           </div>
         </div>
@@ -467,10 +492,10 @@ function PublicDashboard() {
           <div className="brand-header">
             <svg width="28" height="20" viewBox="0 0 28 20" fill="none">
               <path
-              d="M2 5C5 5 5 2 8 2C11 2 11 5 14 5C17 5 17 2 20 2C23 2 23 5 26 5M2 10C5 10 5 7 8 7C11 7 11 10 14 10C17 10 17 7 20 7C23 7 23 10 26 10M2 15C5 15 5 12 8 12C11 12 11 15 14 15C17 15 17 12 20 12C23 12 23 15 26 15"
-              stroke="#2b6cb0"
-              strokeWidth="2.2"
-              strokeLinecap="round"
+                d="M2 5C5 5 5 2 8 2C11 2 11 5 14 5C17 5 17 2 20 2C23 2 23 5 26 5M2 10C5 10 5 7 8 7C11 7 11 10 14 10C17 10 17 7 20 7C23 7 23 10 26 10M2 15C5 15 5 12 8 12C11 12 11 15 14 15C17 15 17 12 20 12C23 12 23 15 26 15"
+                stroke="#2b6cb0"
+                strokeWidth="2.2"
+                strokeLinecap="round"
               />
             </svg>
             <span className="brand-name">GangaAlert</span>
@@ -484,25 +509,18 @@ function PublicDashboard() {
             >
               <option value="matale">Matale District</option>
               <option value="kandy">Kandy District</option>
-              <option value="nuwara-eliya">Nuwara-Eliya District</option>
               <option value="colombo">Colombo District</option>
-              <option value="gampaha">Gampaha District </option>
-              <option value="kalutara">Kaluthara District</option>
               <option value="ratnapura">Ratnapura District</option>
-              <option value="kegalle">Kegalle District </option>
-              <option value="galle">Galle District</option>
-              <option value="matara">Matara District </option>
-              <option value="hambanthota">Hambanthota District</option>
-              <option value="badulla">Badulla District</option>
-              <option value="monaragala">Monaragala District</option>
-              <option value="kurunegala">Kurunegala District</option>
-              <option value="puttalama">Puttalama District</option>
-              <option value="anuradhapura">Anuradhapura District</option>
-              <option value="polonnaruwa">Polonnaruwa District</option>
-              <option value="trincomalee">Trincomalee District</option>
-              <option value="batticaloa">Batticaloa District</option>
-              <option value="ampara">Ampara District</option>
             </select>
+
+            <button
+              type="button"
+              className="hg-btn-outline"
+              onClick={toggleTheme}
+              aria-label="Toggle Light or Dark Mode"
+            >
+              {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+            </button>
 
             <button className="hg-btn-outline" onClick={() => setShowReportModal(true)}>
               Report Incident
@@ -511,6 +529,7 @@ function PublicDashboard() {
               Get Alerts
             </button>
             <a href="tel:117" className="hg-hotline">117</a>
+            <Link to="/profile" className="hg-btn-outline">Profile</Link>
             <Link to="/login" className="hg-btn-outline">Login</Link>
           </div>
         </div>
@@ -549,7 +568,12 @@ function PublicDashboard() {
                 <p>{featureOverride?.subtitle || `Water Level: ${gauge.level.toFixed(2)}m (Danger: ${gauge.danger.toFixed(2)}m)`}</p>
                 <div className="hg-feature-footer">
                   <span>{featureOverride?.meta || `Flow: ${gauge.flow} • Rain: ${gauge.rain3h}`}</span>
-                  <button onClick={() => { setActiveTab('shelters'); document.getElementById('safety-section')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                  <button
+                    onClick={() => {
+                      setActiveTab('shelters');
+                      document.getElementById('safety-section')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                  >
                     Nearest Shelter →
                   </button>
                 </div>
@@ -576,7 +600,15 @@ function PublicDashboard() {
                         strokeWidth="2"
                         strokeDasharray="6 3"
                         className="hg-clickable"
-                        onClick={() => setFeatureOverride({ badge: `${zm.label} ZONE`, title: z.name, subtitle: z.desc, meta: 'Check Evacuation Shelters below', color: zm.color })}
+                        onClick={() =>
+                          setFeatureOverride({
+                            badge: `${zm.label} ZONE`,
+                            title: z.name,
+                            subtitle: z.desc,
+                            meta: 'Check Evacuation Shelters below',
+                            color: zm.color,
+                          })
+                        }
                       />
                     );
                   })}
@@ -599,7 +631,20 @@ function PublicDashboard() {
 
                   {/* Road Closures */}
                   {layers.roads && region.roads.map((r) => (
-                    <g key={r.id} transform={`translate(${r.x}, ${r.y})`} className="hg-clickable" onClick={() => setFeatureOverride({ badge: 'ROAD CLOSED', title: r.name, subtitle: r.status, meta: `Detour: ${r.altRoute}`, color: 'severe' })}>
+                    <g
+                      key={r.id}
+                      transform={`translate(${r.x}, ${r.y})`}
+                      className="hg-clickable"
+                      onClick={() =>
+                        setFeatureOverride({
+                          badge: 'ROAD CLOSED',
+                          title: r.name,
+                          subtitle: r.status,
+                          meta: `Detour: ${r.altRoute}`,
+                          color: 'severe',
+                        })
+                      }
+                    >
                       <rect x="-12" y="-12" width="24" height="24" rx="6" fill="#DC2626" stroke="#fff" strokeWidth="2" />
                       <text x="0" y="4" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="800">✕</text>
                     </g>
@@ -618,8 +663,16 @@ function PublicDashboard() {
                     const gm = getSeverityMeta(g.status);
                     const isSelected = g.id === selectedGaugeId;
                     return (
-                      <g key={g.id} transform={`translate(${g.x}, ${g.y})`} className="hg-clickable" onClick={() => { setSelectedGaugeId(g.id); setFeatureOverride(null); }}>
-                        {isSelected && <circle r="24" fill="none" stroke="#0F172A" strokeWidth="3" strokeDasharray="4 2" />}
+                      <g
+                        key={g.id}
+                        transform={`translate(${g.x}, ${g.y})`}
+                        className="hg-clickable"
+                        onClick={() => {
+                          setSelectedGaugeId(g.id);
+                          setFeatureOverride(null);
+                        }}
+                      >
+                        {isSelected && <circle r="24" fill="none" stroke="var(--hg-text)" strokeWidth="3" strokeDasharray="4 2" />}
                         <circle r="16" fill={gm.fill} stroke="#fff" strokeWidth="3" />
                         <text x="0" y="4" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800">{g.level.toFixed(1)}m</text>
                       </g>
@@ -678,10 +731,10 @@ function PublicDashboard() {
                 <svg viewBox="0 0 520 190" className="hg-chart-svg">
                   {gauge.rainBars.map((r, i) => {
                     const barH = Math.min((r / 40) * (chartH * 0.65), chartH * 0.65);
-                    return <rect key={i} x={getX(i) - 5} y={padT + chartH - barH} width="10" height={barH} rx="2" fill="#BAE6FD" />;
+                    return <rect key={i} x={getX(i) - 5} y={padT + chartH - barH} width="10" height={barH} rx="2" fill="rgba(56, 189, 248, 0.35)" />;
                   })}
-                  <line x1={padL} y1={getY(gauge.danger)} x2={padL + chartW} y2={getY(gauge.danger)} stroke="#B91C1C" strokeDasharray="5 3" strokeWidth="1.5" />
-                  <polyline fill="none" stroke="#1D4ED8" strokeWidth="2.8" points={histPoints} />
+                  <line x1={padL} y1={getY(gauge.danger)} x2={padL + chartW} y2={getY(gauge.danger)} stroke="#DC2626" strokeDasharray="5 3" strokeWidth="1.5" />
+                  <polyline fill="none" stroke="#2563EB" strokeWidth="2.8" points={histPoints} />
                   <polyline fill="none" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="6 4" points={forePoints} />
                   {allLevels.map((v, i) => (
                     <circle
@@ -689,16 +742,22 @@ function PublicDashboard() {
                       cx={getX(i)}
                       cy={getY(v)}
                       r="3.5"
-                      fill={i >= 12 ? '#DC2626' : '#1D4ED8'}
+                      fill={i >= 12 ? '#DC2626' : '#2563EB'}
                       stroke="#fff"
                       strokeWidth="1.5"
-                      onMouseEnter={() => setChartTip({ label: i - 11 === 0 ? 'NOW' : `${i - 11 > 0 ? '+' : ''}${i - 11}h`, level: `${v.toFixed(2)}m`, rain: `${gauge.rainBars[i]}mm` })}
+                      onMouseEnter={() =>
+                        setChartTip({
+                          label: i - 11 === 0 ? 'NOW' : `${i - 11 > 0 ? '+' : ''}${i - 11}h`,
+                          level: `${v.toFixed(2)}m`,
+                          rain: `${gauge.rainBars[i]}mm`,
+                        })
+                      }
                       onMouseLeave={() => setChartTip(null)}
                     />
                   ))}
-                  <text x={getX(0)} y={182} fontSize="10" fill="#64748B">-12h</text>
-                  <text x={getX(11)} y={182} fontSize="10" fontWeight="700" fill="#0F172A">Now</text>
-                  <text x={getX(23)} y={182} textAnchor="end" fontSize="10" fill="#64748B">+12h</text>
+                  <text x={getX(0)} y={182} fontSize="10" fill="var(--hg-muted)">-12h</text>
+                  <text x={getX(11)} y={182} fontSize="10" fontWeight="700" fill="var(--hg-text)">Now</text>
+                  <text x={getX(23)} y={182} textAnchor="end" fontSize="10" fill="var(--hg-muted)">+12h</text>
                 </svg>
                 {chartTip && (
                   <div className="hg-chart-tip">
@@ -715,7 +774,10 @@ function PublicDashboard() {
                 <button
                   key={g.id}
                   className={`hg-gauge-row ${g.id === selectedGaugeId ? 'selected' : ''}`}
-                  onClick={() => { setSelectedGaugeId(g.id); setFeatureOverride(null); }}
+                  onClick={() => {
+                    setSelectedGaugeId(g.id);
+                    setFeatureOverride(null);
+                  }}
                 >
                   <div>
                     <strong>{g.id} • {g.name}</strong>
@@ -825,29 +887,34 @@ function PublicDashboard() {
                 <option>Colombo District (Kelani Basin)</option>
                 <option>Ratnapura District (Kalu Ganga)</option>
                 <option>Kegalle District (Kalu Ganga)</option>
-                <option>Nuwara Eliya District </option>
-                <option>Galle District </option>
-                <option>Matara District </option>
-                <option>Hambantota District </option>
+                <option>Nuwara Eliya District</option>
+                <option>Galle District</option>
+                <option>Matara District</option>
+                <option>Hambantota District</option>
                 <option>Gampaha District (Kelani Ganga)</option>
-                <option>Kaluthara District (Kalu Ganga)</option>
-                <option>Anuradhapura District </option>
-                <option>Polonnaruwa District </option>
-                <option>Badulla District </option>
-                <option>Monaragala District </option>
-                <option>Trincomalee District </option>
-                <option>Batticaloa District </option>
-                <option>Ampara District </option>
-                <option>Kurunegala District </option>
-                <option>Puttalama District </option>
-                <option>Jaffna District </option>
-                <option>Vavuniya District </option>
-                <option>Mannar District </option>
-                <option>Kilinochchi District </option>
-                <option>Mulathiv District </option>
+                <option>Kalutara District (Kalu Ganga)</option>
+                <option>Anuradhapura District</option>
+                <option>Polonnaruwa District</option>
+                <option>Badulla District</option>
+                <option>Monaragala District</option>
+                <option>Trincomalee District</option>
+                <option>Batticaloa District</option>
+                <option>Ampara District</option>
+                <option>Kurunegala District</option>
+                <option>Puttalam District</option>
+                <option>Jaffna District</option>
+                <option>Vavuniya District</option>
+                <option>Mannar District</option>
+                <option>Kilinochchi District</option>
+                <option>Mullaitivu District</option>
               </select>
               <label>Email</label>
-              <input type="email" placeholder="name@example.lk" value={subForm.email} onChange={(e) => setSubForm({ ...subForm, email: e.target.value })} />
+              <input
+                type="email"
+                placeholder="name@example.lk"
+                value={subForm.email}
+                onChange={(e) => setSubForm({ ...subForm, email: e.target.value })}
+              />
               <button type="submit" className="hg-btn-dark">Activate Instant Alerts</button>
             </form>
           </div>
@@ -871,9 +938,21 @@ function PublicDashboard() {
                 <option>Bridge Structural Hazard</option>
               </select>
               <label>Exact Location</label>
-              <input type="text" required placeholder="e.g., A9 Highway near Aluvihare Junction" value={reportForm.location} onChange={(e) => setReportForm({ ...reportForm, location: e.target.value })} />
+              <input
+                type="text"
+                required
+                placeholder="e.g., A9 Highway near Aluvihare Junction"
+                value={reportForm.location}
+                onChange={(e) => setReportForm({ ...reportForm, location: e.target.value })}
+              />
               <label>Water Depth & Details</label>
-              <textarea rows="3" required placeholder="Describe water depth..." value={reportForm.notes} onChange={(e) => setReportForm({ ...reportForm, notes: e.target.value })} />
+              <textarea
+                rows="3"
+                required
+                placeholder="Describe water depth..."
+                value={reportForm.notes}
+                onChange={(e) => setReportForm({ ...reportForm, notes: e.target.value })}
+              />
               <button type="submit" className="hg-btn-green">Broadcast Field Report</button>
             </form>
           </div>
